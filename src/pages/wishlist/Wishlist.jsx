@@ -85,7 +85,31 @@ export default function Wishlist() {
     <div className="flex flex-col min-h-screen">
       {/* Content */}
       <div className="flex-1 max-w-5xl mx-auto px-4 py-10 pt-16 w-full">
-        <h1 className="text-3xl font-bold mb-6">My Wishlist</h1>
+       <motion.h1
+  initial={{ opacity: 0, y: -20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.6, ease: "easeOut" }}
+  className="text-3xl font-bold mb-6 relative inline-block"
+>
+  My Wishlist
+
+ 
+  <motion.span
+    initial={{ width: 0 }}
+    animate={{ width: "100%" }}
+    transition={{ duration: 0.8, delay: 0.5, ease: "easeInOut" }}
+    className="absolute left-0 -bottom-1 h-1 bg-[#d14141] rounded-full shadow-md"
+  />
+
+
+  <motion.span
+    animate={{ opacity: [0.4, 1, 0.4] }}
+    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+    className="absolute left-0 -bottom-1 h-1 bg-[#d14141] rounded-full blur-sm"
+    style={{ width: "100%" }}
+  />
+</motion.h1>
+
 
         {wishlist?.items?.length === 0 ? (
           <p className="text-gray-600">Your wishlist is empty.</p>
