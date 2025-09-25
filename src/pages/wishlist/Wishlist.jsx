@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   useGetWishQuery,
   useRemoveWishMutation,
   useClearWishMutation,
 } from "../../redux/queries/wish/wish.js";
+import { useManageCartMutation } from "../../redux/queries/cart/cart.js";
 import { FaTrash } from "react-icons/fa";
 import { motion } from "framer-motion";
 
@@ -11,6 +12,8 @@ export default function Wishlist() {
   const { data: wishlist, isLoading, isError } = useGetWishQuery();
   const [removeWish] = useRemoveWishMutation();
   const [clearWish] = useClearWishMutation();
+  const [manageCart] = useManageCartMutation();
+  const [addingId, setAddingId] = useState(null); // ✅ Track which product is being added
 
   const fallbackImg =
     "https://via.placeholder.com/300x200.png?text=No+Image";
@@ -43,6 +46,17 @@ export default function Wishlist() {
     }
   };
 
+  const handleAddToCart = async (item) => {
+    try {
+      setAddingId(item.productid._id || item.productid);
+      await manageCart([{ productid: item.productid._id || item.productid, quantity: 1 }]).unwrap();
+    } catch (err) {
+      console.error("Add to cart failed:", err);
+    } finally {
+      setAddingId(null);
+    }
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 pt-16">
       <h1 className="text-3xl font-bold mb-6">My Wishlist</h1>
@@ -55,7 +69,7 @@ export default function Wishlist() {
             {wishlist.items.map((item) => (
               <motion.div
                 key={item.productid._id || item.productid}
-                className="border rounded-xl shadow-md p-4 bg-white relative"
+                className="border rounded-xl shadow-md p-4 bg-white relative flex flex-col"
                 whileHover={{ scale: 1.02 }}
               >
                 <img
@@ -69,8 +83,20 @@ export default function Wishlist() {
                 />
 
                 <h2 className="text-lg font-semibold">{item.productname}</h2>
-                <p className="text-gray-600 mb-2">Rs. {item.price}</p>
+                <p className="text-gray-600 mb-3">Rs. {item.price}</p>
 
+                {/* ✅ Add to Cart Button */}
+                <button
+                  onClick={() => handleAddToCart(item)}
+                  disabled={addingId === (item.productid._id || item.productid)}
+                  className="mt-3 bg-[#d14141] text-white text-xs font-medium py-2 rounded-md hover:bg-[#a83232] transition-colors disabled:opacity-50"
+                >
+                  {addingId === (item.productid._id || item.productid)
+                    ? "Adding..."
+                    : "Add to Cart"}
+                </button>
+
+                {/* Remove Button */}
                 <button
                   onClick={() =>
                     handleRemove(item.productid?._id || item.productid)
