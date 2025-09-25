@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* global.css ya index.css me */
+.custom-swiper .swiper-button-next,
+.custom-swiper .swiper-button-prev {
+  @apply w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-md z-10; 
+}
+
+/* position arrows outside card */
+.custom-swiper .swiper-button-next {
+  right: 0px; /* arrow ko card ke bahar le jao */
+}
+
+.custom-swiper .swiper-button-prev {
+  left: 0px;
+}
+
+/* arrows ke icon size */
+.custom-swiper .swiper-button-next::after,
+.custom-swiper .swiper-button-prev::after {
+  @apply text-lg font-bold; 
+}
+/* Mobile (<640px) and Tablet (<1024px) par arrows hide */
+@media (max-width: 1023px) {
+  .swiper-button-next,
+  .swiper-button-prev {
+    display: none !important;
+  }
+}
+
