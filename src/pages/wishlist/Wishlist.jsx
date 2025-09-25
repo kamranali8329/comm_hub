@@ -27,9 +27,9 @@ export default function Wishlist() {
 
   const handleRemove = async (productid) => {
     try {
-      console.log("Removing:", productid, typeof productid); // 👈 Debug log
-      // ✅ sirf string id bhejna hai
-      await removeWish(productid).unwrap();
+      await removeWish(
+        typeof productid === "object" ? productid._id : productid
+      ).unwrap();
     } catch (error) {
       console.error("Remove wish failed:", error);
     }
@@ -54,7 +54,7 @@ export default function Wishlist() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {wishlist.items.map((item) => (
               <motion.div
-                key={item.productid}
+                key={item.productid._id || item.productid}
                 className="border rounded-xl shadow-md p-4 bg-white relative"
                 whileHover={{ scale: 1.02 }}
               >
@@ -72,8 +72,9 @@ export default function Wishlist() {
                 <p className="text-gray-600 mb-2">Rs. {item.price}</p>
 
                 <button
-               onClick={() => handleRemove(item.productid._id)} // Extract the actual ID
-
+                  onClick={() =>
+                    handleRemove(item.productid?._id || item.productid)
+                  }
                   className="absolute top-3 right-3 text-red-500 hover:text-red-700"
                 >
                   <FaTrash />

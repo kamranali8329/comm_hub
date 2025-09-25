@@ -13,12 +13,15 @@ export default function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
+
   const { data: cart } = useGetCartByIdQuery(undefined, {
-    skip: !user
+    skip: !user,
   });
   const { data: wishlist } = useGetWishQuery();
+
+  // ✅ Fixed wishlist count
   const cartItemCount = cart?.items?.length || 0;
-  const wishlistItemCount = wishlist?.length || 0;
+  const wishlistItemCount = wishlist?.items?.length || 0;
 
   const getInitial = (email) => (email ? email.charAt(0).toUpperCase() : "?");
 
@@ -36,15 +39,33 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 w-full bg-white shadow-md px-6 py-2 z-50">
       <div className="flex justify-between items-center">
         <div className="text-3xl font-bold text-gray-800 pl-8">
-          <Link to="/homepage" className="text-black hover:text-gray-800 transition">
+          <Link
+            to="/homepage"
+            className="text-black hover:text-gray-800 transition"
+          >
             <ShoppingCart size={26} />
           </Link>
         </div>
 
         <div className="hidden md:flex items-center gap-12 pr-12">
-          <Link to="/service" className="text-black hover:text-gray-800 transition">Service</Link>
-          <Link to="/about" className="text-black hover:text-gray-800 transition">About</Link>
-          <Link to="/contact" className="text-black hover:text-gray-800 transition">Contact Us</Link>
+          <Link
+            to="/service"
+            className="text-black hover:text-gray-800 transition"
+          >
+            Service
+          </Link>
+          <Link
+            to="/about"
+            className="text-black hover:text-gray-800 transition"
+          >
+            About
+          </Link>
+          <Link
+            to="/contact"
+            className="text-black hover:text-gray-800 transition"
+          >
+            Contact Us
+          </Link>
 
           <div className="flex items-center gap-4">
             <div
@@ -54,11 +75,11 @@ export default function Navbar() {
               <ShoppingCart size={24} />
               {cartItemCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {cartItemCount > 99 ? '99+' : cartItemCount}
+                  {cartItemCount > 99 ? "99+" : cartItemCount}
                 </span>
               )}
             </div>
-            
+
             <div
               className="relative cursor-pointer text-black hover:text-red-500 transition"
               onClick={() => navigate("/wishlist")}
@@ -66,7 +87,7 @@ export default function Navbar() {
               <Heart size={24} />
               {wishlistItemCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {wishlistItemCount > 99 ? '99+' : wishlistItemCount}
+                  {wishlistItemCount > 99 ? "99+" : wishlistItemCount}
                 </span>
               )}
             </div>
@@ -108,8 +129,18 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="flex gap-4 ml-4">
-              <Link to="/signin" className="bg-[#d14141] text-black px-4 py-2 rounded-md hover:bg-[#c93e3c] transition">Sign In</Link>
-              <Link to="/signup" className="bg-[#d14141] text-black px-4 py-2 rounded-md hover:bg-[#c93e3c] transition">Sign Up</Link>
+              <Link
+                to="/signin"
+                className="bg-[#d14141] text-black px-4 py-2 rounded-md hover:bg-[#c93e3c] transition"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/signup"
+                className="bg-[#d14141] text-black px-4 py-2 rounded-md hover:bg-[#c93e3c] transition"
+              >
+                Sign Up
+              </Link>
             </div>
           )}
         </div>
@@ -124,9 +155,24 @@ export default function Navbar() {
 
       {menuOpen && (
         <div className="md:hidden mt-4 flex flex-col gap-4">
-          <Link to="/service" className="text-black hover:text-gray-200 transition">Service</Link>
-          <Link to="/about" className="text-black hover:text-gray-200 transition">About</Link>
-          <Link to="/contact" className="text-black hover:text-gray-200 transition">Contact Us</Link>
+          <Link
+            to="/service"
+            className="text-black hover:text-gray-200 transition"
+          >
+            Service
+          </Link>
+          <Link
+            to="/about"
+            className="text-black hover:text-gray-200 transition"
+          >
+            About
+          </Link>
+          <Link
+            to="/contact"
+            className="text-black hover:text-gray-200 transition"
+          >
+            Contact Us
+          </Link>
 
           <div className="flex items-center gap-4 mt-2">
             <div
@@ -136,11 +182,11 @@ export default function Navbar() {
               <ShoppingCart size={24} />
               {cartItemCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {cartItemCount > 99 ? '99+' : cartItemCount}
+                  {cartItemCount > 99 ? "99+" : cartItemCount}
                 </span>
               )}
             </div>
-            
+
             <div
               className="relative cursor-pointer text-black hover:text-red-500 transition"
               onClick={() => navigate("/wishlist")}
@@ -148,7 +194,7 @@ export default function Navbar() {
               <Heart size={24} />
               {wishlistItemCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {wishlistItemCount > 99 ? '99+' : wishlistItemCount}
+                  {wishlistItemCount > 99 ? "99+" : wishlistItemCount}
                 </span>
               )}
             </div>
@@ -191,8 +237,18 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                <Link to="/signin" className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition">Sign In</Link>
-                <Link to="/signup" className="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition">Sign Up</Link>
+                <Link
+                  to="/signin"
+                  className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/signup"
+                  className="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition"
+                >
+                  Sign Up
+                </Link>
               </div>
             )}
           </div>

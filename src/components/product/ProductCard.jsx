@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useManageCartMutation } from "../../redux/queries/cart/cart.js";
-import { useGetWishQuery, useAddWishMutation, useRemoveWishMutation } from "../../redux/queries/wish/wish.js";
+import {
+  useGetWishQuery,
+  useAddWishMutation,
+  useRemoveWishMutation,
+} from "../../redux/queries/wish/wish.js";
 
 export default function ProductCard({ product }) {
   const navigate = useNavigate();
@@ -11,7 +15,10 @@ export default function ProductCard({ product }) {
   const { data: wishlist } = useGetWishQuery();
   const [adding, setAdding] = useState(false);
 
-  const isInWishlist = Array.isArray(wishlist) && wishlist.some(item => item._id === product._id);
+  // ✅ Check if product already in wishlist
+  const isInWishlist =
+    Array.isArray(wishlist?.items) &&
+    wishlist.items.some((item) => item.productid._id === product._id);
 
   const handleClick = (slug) => {
     navigate(`/product/${slug}`);
@@ -35,7 +42,13 @@ export default function ProductCard({ product }) {
       if (isInWishlist) {
         await removeWish(product._id).unwrap();
       } else {
-        await addWish(product).unwrap();
+        // ✅ Payload backend ke liye banaya
+        await addWish({
+          productid: product._id,
+          productname: product.name,
+          price: product.price,
+          images: product.images,
+        }).unwrap();
       }
     } catch (err) {
       console.error("Wishlist toggle failed:", err);
@@ -45,7 +58,7 @@ export default function ProductCard({ product }) {
   return (
     <div
       onClick={() => handleClick(product.slug)}
-      className="w-full max-w-56 bg-gray-300  border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 p-3 flex flex-col cursor-pointer"
+      className="w-full max-w-56 bg-gray-300 border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 p-3 flex flex-col cursor-pointer"
     >
       <div className="relative">
         <img
@@ -58,17 +71,28 @@ export default function ProductCard({ product }) {
           className="w-60 h-40 object-cover rounded-lg"
         />
 
+        {/* Heart Button */}
         <button
           onClick={handleWishlistToggle}
-          className="absolute top-2 right-2 bg-white rounded-full w-7 h-7  shadow-md hover:bg-red-100 transition"
+          className="absolute top-2 right-2 bg-white rounded-full w-7 h-7 shadow-md hover:bg-red-100 transition flex items-center justify-center"
         >
-          <span className={`${isInWishlist ? 'text-red-500' : 'text-gray-500'} hover:text-red-800`}>♥</span>
+          <span
+            className={`text-lg ${
+              isInWishlist ? "text-red-500" : "text-gray-400"
+            }`}
+          >
+            ♥
+          </span>
         </button>
       </div>
 
       <div className="mt-3 flex-1">
-        <h3 className="text-sm font-medium text-gray-900 line-clamp-2">{product.name}</h3>
-        <p className="text-gray-500 text-xs mt-1 line-clamp-1">{product.shortDescription}</p>
+        <h3 className="text-sm font-medium text-gray-900 line-clamp-2">
+          {product.name}
+        </h3>
+        <p className="text-gray-500 text-xs mt-1 line-clamp-1">
+          {product.shortDescription}
+        </p>
 
         <div className="flex justify-between items-center mt-2">
           <span className="text-base font-semibold text-gray-900">
