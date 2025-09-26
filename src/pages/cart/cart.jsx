@@ -5,8 +5,10 @@ import {
   useRemoveCartItemMutation,
 } from "../../redux/queries/cart/cart.js";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
 export default function Cart() {
+    const navigate = useNavigate();
   const { data: cart, error, isLoading } = useGetCartByIdQuery();
   const [updateQuantity, { isLoading: updating }] =
     useUpdateCartQuantityMutation();
@@ -202,9 +204,12 @@ export default function Cart() {
             <span>Rs {Number(cart.totalprice).toLocaleString()}</span>
           </div>
 
-          <button className="mt-6 w-full bg-red-500 text-white py-3 rounded hover:bg-red-600">
-            Proceed to checkout
-          </button>
+            <button
+      onClick={() => navigate("/checkout")}
+      className="mt-6 w-full bg-red-500 text-white py-3 rounded hover:bg-red-600"
+    >
+      Proceed to checkout
+    </button>
         </div>
       </div>
     </div>
