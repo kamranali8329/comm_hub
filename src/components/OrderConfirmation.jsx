@@ -87,7 +87,7 @@ export default function OrderConfirmation() {
                 </span>
               </div>
               <span className="text-sm">
-                {item.quantity} × Rs {item.price}
+                {item.quantity} × Rs {item.price}  
               </span>
             </div>
           ))}
