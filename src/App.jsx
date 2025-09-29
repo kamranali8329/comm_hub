@@ -14,6 +14,7 @@ import Cart from "./pages/cart/cart";
 import Wishlist from "./pages/wishlist/Wishlist";
 import './index.css';
 import CheckoutPage from "./components/checkoutpage";
+import OrderConfirmation from "./components/OrderConfirmation";
 
 function ProtectedRoute({ children }) {
   const isLoggedIn = localStorage.getItem("user");
@@ -63,6 +64,7 @@ function App() {
           <Route path="/cart" element={<Cart />} />
            <Route path="/wishlist" element={<Wishlist />} />
              <Route path="/checkout" element={<CheckoutPage />} />
+             <Route path="OrderConfirmation" element={<OrderConfirmation/>}/>
         </Routes>
       </Layout>
     </Router>

@@ -11,7 +11,29 @@ import { motion } from "framer-motion";
 export default function ProductSection() {
   const { data: products, isLoading, isError, error } = useGetProductsQuery();
 
-  if (isLoading) return <p className="text-center py-6">Loading products...</p>;
+  // 👇 Custom Loader
+   if (isLoading) {
+     return (
+       <div className="flex items-center justify-center min-h-screen">
+         <div className="flex gap-2">
+           {["#2563eb", "#dc2626", "#16a34a", "#f59e0b"].map((color, i) => (
+             <motion.div
+               key={i}
+               className="w-6 h-6 rounded-md"
+               style={{ backgroundColor: color }}
+               animate={{ y: [0, -15, 0] }}
+               transition={{
+                 duration: 0.6,
+                 repeat: Infinity,
+                 repeatDelay: 0.2,
+                 delay: i * 0.2,
+               }}
+             />
+           ))}
+         </div>
+       </div>
+     );
+   }
   if (isError) return <p className="text-center text-red-500">Error: {error?.message}</p>;
 
   return (
