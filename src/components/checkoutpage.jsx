@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useGetCartByIdQuery } from "../redux/queries/cart/cart";
 import { useCreateOrderMutation } from "../redux/queries/order/order";
 import { useNavigate } from "react-router-dom";
@@ -25,7 +25,15 @@ export default function CheckoutPage() {
   const [createOrder, { isLoading: placing }] = useCreateOrderMutation();
   const navigate = useNavigate();
 
-  // ✅ Formik setup
+
+  const [paymentMethod, setPaymentMethod] = useState("cash"); 
+
+  const handleChange = (e) => {
+    setPaymentMethod(e.target.value); 
+    console.log("Selected payment method:", e.target.value); 
+  };
+
+ 
   const formik = useFormik({
     initialValues: {
       firstname: "",
@@ -108,11 +116,10 @@ export default function CheckoutPage() {
                   value={formik.values[field.name]}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  className={`w-full border p-2 bg-pink-50 rounded focus:outline-none focus:ring-2 ${
-                    formik.touched[field.name] && formik.errors[field.name]
-                      ? "border-red-500 focus:ring-red-400"
-                      : "focus:ring-pink-400"
-                  }`}
+                  className={`w-full border p-2 bg-pink-50 rounded focus:outline-none focus:ring-2 ${formik.touched[field.name] && formik.errors[field.name]
+                    ? "border-red-500 focus:ring-red-400"
+                    : "focus:ring-pink-400"
+                    }`}
                 />
                 {formik.touched[field.name] && formik.errors[field.name] && (
                   <p className="text-red-500 text-sm mt-1">
@@ -160,6 +167,43 @@ export default function CheckoutPage() {
                 <span>Shipping</span>
                 <span>Free</span>
               </div>
+
+
+
+ <div className="flex items-center mb-4 mt-6">
+        <input
+          id="bank"
+          type="radio"
+          value="bank"
+          name="payment"
+          checked={paymentMethod === "bank"}
+          onChange={handleChange}
+          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+        />
+        <label htmlFor="bank" className="ms-2 text-sm font-medium text-black">
+          Bank
+        </label>
+      </div>
+
+      <div className="flex items-center">
+        <input
+          id="cash"
+          type="radio"
+          value="cash"
+          name="payment"
+          checked={paymentMethod === "cash"}
+          onChange={handleChange}
+          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+        />
+        <label htmlFor="cash" className="ms-2 text-sm font-medium text-black">
+          Cash on delivery
+        </label>
+      </div>
+
+
+
+
+
               <div className="flex justify-between font-bold text-lg mt-2">
                 <span>Total</span>
                 <span>Rs {Number(cart.totalprice).toLocaleString()}</span>
