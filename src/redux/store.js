@@ -6,6 +6,7 @@ import { productApi } from "./queries/products/product";
 import { categoryApi } from "./queries/categories/categories";
 import { cartApi } from "./queries/cart/cart";
 import { wishApi } from "./queries/wish/wish.js";
+import { orderApi } from "./queries/order/order.js";
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -14,6 +15,7 @@ export const store = configureStore({
     [categoryApi.reducerPath]: categoryApi.reducer,
     [cartApi.reducerPath] : cartApi.reducer,
     [wishApi.reducerPath] : wishApi.reducer,
+    [orderApi.reducerPath] : orderApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
@@ -21,5 +23,6 @@ export const store = configureStore({
    .concat(productApi.middleware) 
    .concat(categoryApi.middleware)
    .concat(cartApi.middleware) 
-   .concat(wishApi.middleware), 
+   .concat(wishApi.middleware)
+   .concat(orderApi.middleware), 
 });
