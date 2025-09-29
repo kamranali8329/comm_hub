@@ -1,66 +1,54 @@
-import React, { useState } from "react";
+import React from "react";
 import { useGetCartByIdQuery } from "../redux/queries/cart/cart";
 import { useCreateOrderMutation } from "../redux/queries/order/order";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+
+// ✅ Validation Schema
+const validationSchema = Yup.object({
+  firstname: Yup.string().required("First Name is required"),
+  companyname: Yup.string().required("Company Name is required"),
+  address: Yup.string().required("Address is required"),
+  floor: Yup.string(), // 👈 optional
+  city: Yup.string().required("City is required"),
+  phonenumber: Yup.string()
+    .matches(/^[0-9]+$/, "Only numbers allowed")
+    .min(10, "Must be at least 10 digits")
+    .required("Phone Number is required"),
+  mail: Yup.string().email("Invalid email").required("Email is required"),
+});
 
 export default function CheckoutPage() {
   const { data: cart, error, isLoading } = useGetCartByIdQuery();
   const [createOrder, { isLoading: placing }] = useCreateOrderMutation();
   const navigate = useNavigate();
 
-  const [billDetail, setBillDetail] = useState({
-    firstname: "",
-    companyname: "",
-    address: "",
-    floor: "",
-    city: "",
-    phonenumber: "",
-    mail: "",
-  });
-
-  const [errors, setErrors] = useState({});
-
-  const handleChange = (e) => {
-    setBillDetail({ ...billDetail, [e.target.name]: e.target.value });
-    setErrors({ ...errors, [e.target.name]: "" });
-  };
-
-  const handlePlaceOrder = async () => {
-    let newErrors = {};
-    Object.entries(billDetail).forEach(([key, value]) => {
-      if (!value.trim()) {
-        newErrors[key] = "This field is required";
+  // ✅ Formik setup
+  const formik = useFormik({
+    initialValues: {
+      firstname: "",
+      companyname: "",
+      address: "",
+      floor: "",
+      city: "",
+      phonenumber: "",
+      mail: "",
+    },
+    validationSchema,
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        await createOrder({ billDetail: values }).unwrap();
+        alert("✅ Order placed successfully!");
+        resetForm();
+        navigate("/OrderConfirmation", { state: { order: values, cart } });
+      } catch (err) {
+        console.error("Failed to place order:", err);
+        alert("❌ Failed to place order, try again.");
       }
-    });
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
-    try {
-      await createOrder({ billDetail }).unwrap();
-      alert("✅ Order placed successfully!");
-
-      // Clear form fields
-      setBillDetail({
-        firstname: "",
-        companyname: "",
-        address: "",
-        floor: "",
-        city: "",
-        phonenumber: "",
-        mail: "",
-      });
-
-      // ✅ Navigate to confirmation page
-      navigate("/OrderConfirmation", { state: { order: billDetail, cart } });
-    } catch (err) {
-      console.error("Failed to place order:", err);
-      alert("❌ Failed to place order, try again.");
-    }
-  };
+    },
+  });
 
   // Loader
   if (isLoading) {
@@ -86,10 +74,16 @@ export default function CheckoutPage() {
     );
   }
 
-  if (error) return <p className="text-red-500 text-center mt-10">Failed to load cart</p>;
+  if (error)
+    return (
+      <p className="text-red-500 text-center mt-10">Failed to load cart</p>
+    );
 
   return (
-    <div className="container mx-auto px-4 pt-16">
+    <form
+      onSubmit={formik.handleSubmit}
+      className="container mx-auto px-4 pt-16"
+    >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Billing Details */}
         <div className="p-6 bg-white">
@@ -99,7 +93,7 @@ export default function CheckoutPage() {
               { label: "First Name*", name: "firstname" },
               { label: "Company Name*", name: "companyname" },
               { label: "Address*", name: "address" },
-              { label: "Floor*", name: "floor" },
+              { label: "Floor (optional)", name: "floor" }, // 👈 optional
               { label: "City*", name: "city" },
               { label: "Phone Number*", name: "phonenumber" },
               { label: "Email*", name: "mail" },
@@ -111,17 +105,19 @@ export default function CheckoutPage() {
                 <input
                   type="text"
                   name={field.name}
-                  value={billDetail[field.name]}
-                  onChange={handleChange}
+                  value={formik.values[field.name]}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
                   className={`w-full border p-2 bg-pink-50 rounded focus:outline-none focus:ring-2 ${
-                    errors[field.name]
+                    formik.touched[field.name] && formik.errors[field.name]
                       ? "border-red-500 focus:ring-red-400"
                       : "focus:ring-pink-400"
                   }`}
-                  required
                 />
-                {errors[field.name] && (
-                  <p className="text-red-500 text-sm mt-1">{errors[field.name]}</p>
+                {formik.touched[field.name] && formik.errors[field.name] && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {formik.errors[field.name]}
+                  </p>
                 )}
               </div>
             ))}
@@ -171,7 +167,7 @@ export default function CheckoutPage() {
             </div>
 
             <button
-              onClick={handlePlaceOrder}
+              type="submit"
               disabled={placing}
               className="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600"
             >
@@ -180,6 +176,6 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
-    </div>
+    </form>
   );
 }

@@ -22,6 +22,10 @@ export default function Cart() {
     }
   };
 
+  const slugify = (str) =>
+  str.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]+/g, "");
+
+
   const handleRemoveItem = async (productId) => {
     try {
       await removeItem(productId).unwrap();
@@ -95,7 +99,10 @@ export default function Cart() {
       className="grid grid-cols-1 md:grid-cols-5 items-center border-b py-4 gap-4"
     >
       {/* Product */}
-      <div className="flex items-center gap-4 col-span-2">
+      <div className="flex items-center gap-4 col-span-2"
+    onClick={() => navigate(`/product/${slugify(item.productid.name)}`)}
+
+       >
         <img
           src={
             item.productid?.images?.length

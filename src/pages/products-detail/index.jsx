@@ -5,6 +5,11 @@ import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useGetProductBySlugQuery, useGetProductsByCategoryQuery } from "../../redux/queries/products/product";
 import { useManageCartMutation } from "../../redux/queries/cart/cart";
+import {
+  useGetWishQuery,
+  useAddWishMutation,
+  useRemoveWishMutation,
+} from "../../redux/queries/wish/wish.js";
 import { Truck, RefreshCw } from 'lucide-react';
 
 export default function ProductDetail() {
@@ -12,11 +17,14 @@ export default function ProductDetail() {
   const { data: product, isLoading, isError, error } = useGetProductBySlugQuery(slug);
 
   const [manageCart, { isLoading: adding }] = useManageCartMutation();
-
+   
+   const [addWish] = useAddWishMutation();
+    const [removeWish] = useRemoveWishMutation();
+    const { data: wishlist } = useGetWishQuery();
   const [quantity, setQuantity] = useState(1);
-  const [wishlisted, setWishlisted] = useState(false);
+  // const [wishlisted, setWishlisted] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
-  const [selectedSize, setSelectedSize] = useState(null);
+  // const [selectedSize, setSelectedSize] = useState(null);
   const sizes = ['XS', 'S', 'M', 'L', 'XL'];
   const [selected, setSelected] = useState(null);
 
@@ -24,6 +32,14 @@ export default function ProductDetail() {
     useGetProductsByCategoryQuery(product?.category.slug, {
       skip: !product?.category.slug,
     });
+
+   const isInWishlistProduct = (id) => {
+  return (
+    Array.isArray(wishlist?.items) &&
+    wishlist.items.some((item) => item.productid._id === id)
+  );
+};
+
 
   const handleAddToCart = async () => {
     try {
@@ -35,6 +51,25 @@ export default function ProductDetail() {
       console.error("Add to cart failed:", err);
     }
   };
+
+  //  const handleWishlistToggle = async (e) => {
+  //   e.stopPropagation();
+  //   try {
+  //     if (isInWishlist) {
+  //       await removeWish(product._id).unwrap();
+  //     } else {
+       
+  //       await addWish({
+  //         productid: product._id,
+  //         productname: product.name,
+  //         price: product.price,
+  //         images: product.images,
+  //       }).unwrap();
+  //     }
+  //   } catch (err) {
+  //     console.error("Wishlist toggle failed:", err);
+  //   }
+  // };
 
   if (isLoading) {
     return (
@@ -259,13 +294,31 @@ export default function ProductDetail() {
                 className="w-full h-40 object-cover rounded-lg"
               />
 
-              <button
-                onClick={(e) => e.stopPropagation()}
-                className="absolute top-2 right-2 bg-white rounded-full w-7 h-7 
-                           shadow-md hover:bg-red-100 transition"
-              >
-                <span className="text-gray-500 hover:text-red-800">♥</span>
-              </button>
+          <button
+  onClick={(e) => {
+    e.stopPropagation();
+    if (isInWishlistProduct(p._id)) {
+      removeWish(p._id);
+    } else {
+      addWish({
+        productid: p._id,
+        productname: p.name,
+        price: p.price,
+        images: p.images,
+      });
+    }
+  }}
+  className="absolute top-2 right-2 bg-white rounded-full w-7 h-7 shadow-md hover:bg-red-100 transition flex items-center justify-center"
+>
+  <span
+    className={`text-lg ${
+      isInWishlistProduct(p._id) ? "text-red-500" : "text-gray-400"
+    }`}
+  >
+    ♥
+  </span>
+</button>
+
             </div>
 
             {/* Product Info */}
