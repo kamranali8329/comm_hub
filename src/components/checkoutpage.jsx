@@ -178,7 +178,7 @@ export default function CheckoutPage() {
           name="payment"
           checked={paymentMethod === "bank"}
           onChange={handleChange}
-          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-* dark:bg-gray-700 dark:border-gray-600"
         />
         <label htmlFor="bank" className="ms-2 text-sm font-medium text-black">
           Bank
@@ -193,7 +193,7 @@ export default function CheckoutPage() {
           name="payment"
           checked={paymentMethod === "cash"}
           onChange={handleChange}
-          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-* dark:bg-gray-700 dark:border-gray-600"
         />
         <label htmlFor="cash" className="ms-2 text-sm font-medium text-black">
           Cash on delivery
