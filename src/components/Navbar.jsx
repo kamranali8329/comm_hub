@@ -3,7 +3,7 @@ import { CiUser } from "react-icons/ci";
 import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../redux/reduxSlices/authSlice";
 import { useState, useEffect, useRef } from "react";
-import { ShoppingCart, Heart } from "lucide-react";
+import { ShoppingCart, Heart, User } from "lucide-react";
 import { useGetCartByIdQuery } from "../redux/queries/cart/cart.js";
 import { useGetWishQuery } from "../redux/queries/wish/wish.js";
 
@@ -48,7 +48,7 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <div className="hidden md:flex items-center justify-center gap-12 flex-1 pr-[300px]">
+        <div className="hidden md:flex items-center justify-center gap-12 flex-1 ">
           <div className="flex gap-12">
             <Link
               to="/homepage"
@@ -103,7 +103,7 @@ export default function Navbar() {
                 className="cursor-pointer"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
               >
-                <CiUser size={32} className="text-gray-700" />
+                <User size={24} className="text-gray-700" />
               </div>
 
               {dropdownOpen && (

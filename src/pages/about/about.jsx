@@ -25,8 +25,7 @@ export default function AboutUs() {
     <div>
       {/* Hero Section */}
       <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6 py-12">
-        <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          {/* Left Side */}
+        <div className="ml-[54px] max-w-8xl w-full grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
@@ -40,7 +39,7 @@ export default function AboutUs() {
               our journey with a vision to bring quality products, affordability,
               and excellent customer service all in one place.
             </p>
-            <p className="mt-4 text-gray-600 leading-relaxed">
+            <p className="mt-4 text-gray-600 text-regular leading-relaxed">
               At E-commerce Hub, we believe shopping should be more than just
               buying – it should be an experience that connects people, ideas,
               and innovation.
@@ -57,13 +56,11 @@ export default function AboutUs() {
             <img
               src="/aboutus.jpg"
               alt="E-commerce Hub"
-              className="rounded-2xl shadow-lg object-cover w-full h-full"
+              className="shadow-lg object-cover w-[800px] h-[500px]"
             />
           </motion.div>
         </div>
       </div>
-
-      {/* Stats Section */}
       <div className="bg-white px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center max-w-6xl mx-auto mb-12">
           {[

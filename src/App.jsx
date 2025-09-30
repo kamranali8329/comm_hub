@@ -16,6 +16,7 @@ import './index.css';
 import CheckoutPage from "./components/checkoutpage";
 import OrderConfirmation from "./components/OrderConfirmation";
 import AboutUs from "./pages/about/about";
+import ContactUs from "./pages/contact us/contact";
 
 function ProtectedRoute({ children }) {
   const isLoggedIn = localStorage.getItem("user");
@@ -59,6 +60,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/about" element={<AboutUs />} />
+          <Route path="/contact" element={<ContactUs/>}/>
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/homepage" element={<ProtectedRoute><Homepage /></ProtectedRoute>} />
           <Route path="/product/:slug" element={<ProductDetail />} />      
