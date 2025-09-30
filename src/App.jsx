@@ -54,22 +54,48 @@ function App() {
       <ScrollToTop />
       <Layout>
         <Routes>
-          <Route path="/" element={<SignIn />} />
-          <Route path="/signin" element={<SignIn />} />
-          <Route path="/signup" element={<SignUp />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/contact" element={<ContactUs/>}/>
-          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-          <Route path="/homepage" element={<ProtectedRoute><Homepage /></ProtectedRoute>} />
-          <Route path="/product/:slug" element={<ProductDetail />} />      
-          <Route path="/categories/:slug" element={<CategoryDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="OrderConfirmation" element={<OrderConfirmation/>}/>
-        </Routes>
+  {/* Agar logged in h to homepage, warna signin */}
+  <Route
+    path="/"
+    element={
+      localStorage.getItem("user") ? (
+        <Navigate to="/homepage" replace />
+      ) : (
+        <Navigate to="/signin" replace />
+      )
+    }
+  />
+
+  <Route path="/signin" element={<SignIn />} />
+  <Route path="/signup" element={<SignUp />} />
+  <Route path="/forgot-password" element={<ForgotPassword />} />
+  <Route path="/reset-password" element={<ResetPassword />} />
+  <Route path="/about" element={<AboutUs />} />
+  <Route path="/contact" element={<ContactUs />} />
+  <Route
+    path="/profile"
+    element={
+      <ProtectedRoute>
+        <Profile />
+      </ProtectedRoute>
+    }
+  />
+  <Route
+    path="/homepage"
+    element={
+      <ProtectedRoute>
+        <Homepage />
+      </ProtectedRoute>
+    }
+  />
+  <Route path="/product/:slug" element={<ProductDetail />} />
+  <Route path="/categories/:slug" element={<CategoryDetail />} />
+  <Route path="/cart" element={<Cart />} />
+  <Route path="/wishlist" element={<Wishlist />} />
+  <Route path="/checkout" element={<CheckoutPage />} />
+  <Route path="/OrderConfirmation" element={<OrderConfirmation />} />
+</Routes>
+
       </Layout>
     </Router>
   );

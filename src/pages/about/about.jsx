@@ -24,7 +24,7 @@ export default function AboutUs() {
   return (
     <div>
       {/* Hero Section */}
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6 py-12">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6 py-12 ">
         <div className="ml-[54px] max-w-8xl w-full grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -56,7 +56,7 @@ export default function AboutUs() {
             <img
               src="/aboutus.jpg"
               alt="E-commerce Hub"
-              className="shadow-lg object-cover w-[800px] h-[500px]"
+              className="shadow-lg object-cover w-[800px] h-[500px] sm:w-full"
             />
           </motion.div>
         </div>
