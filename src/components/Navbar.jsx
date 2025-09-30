@@ -1,4 +1,5 @@
 import { useSelector, useDispatch } from "react-redux";
+import { CiUser } from "react-icons/ci";
 import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../redux/reduxSlices/authSlice";
 import { useState, useEffect, useRef } from "react";
@@ -38,69 +39,71 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-0 w-full bg-white shadow-md px-6 py-2 z-50">
       <div className="flex justify-between items-center">
-        <div className="text-3xl font-bold text-gray-800 pl-8">
+        <div className="text-3xl font-bold text-gray-800 ">
           <Link
             to="/homepage"
             className="text-black hover:text-gray-800 transition"
           >
-            <ShoppingCart size={26} />
+            <strong>Excluive </strong>
           </Link>
         </div>
 
-        <div className="hidden md:flex items-center gap-12 pr-12">
-          <Link
-            to="/service"
-            className="text-black hover:text-gray-800 transition"
-          >
-            Service
-          </Link>
-          <Link
-            to="/about"
-            className="text-black hover:text-gray-800 transition"
-          >
-            About
-          </Link>
-          <Link
-            to="/contact"
-            className="text-black hover:text-gray-800 transition"
-          >
-            Contact Us
-          </Link>
-
-          <div className="flex items-center gap-4">
-            <div
-              className="relative cursor-pointer text-black"
-              onClick={() => navigate("/cart")}
+        <div className="hidden md:flex items-center justify-center gap-12 flex-1 pr-[300px]">
+          <div className="flex gap-12">
+            <Link
+              to="/homepage"
+              className="text-black hover:text-gray-800 transition"
             >
-              <ShoppingCart size={24} />
-              {cartItemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {cartItemCount > 99 ? "99+" : cartItemCount}
-                </span>
-              )}
-            </div>
-
-            <div
-              className="relative cursor-pointer text-black hover:text-red-500 transition"
-              onClick={() => navigate("/wishlist")}
+              Home
+            </Link>
+            <Link
+              to="/about"
+              className="text-black hover:text-gray-800 transition"
             >
-              <Heart size={24} />
-              {wishlistItemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {wishlistItemCount > 99 ? "99+" : wishlistItemCount}
-                </span>
-              )}
-            </div>
+              About
+            </Link>
+            <Link
+              to="/contact"
+              className="text-black hover:text-gray-800 transition"
+            >
+              Contact Us
+            </Link>
+          </div>
+        </div>
+
+        {/* Right Side Icons */}
+        <div className="hidden md:flex items-center gap-6 pr-12">
+          <div
+            className="relative cursor-pointer text-black"
+            onClick={() => navigate("/cart")}
+          >
+            <ShoppingCart size={24} />
+            {cartItemCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                {cartItemCount > 99 ? "99+" : cartItemCount}
+              </span>
+            )}
+          </div>
+
+          <div
+            className="relative cursor-pointer text-black hover:text-red-500 transition"
+            onClick={() => navigate("/wishlist")}
+          >
+            <Heart size={24} />
+            {wishlistItemCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                {wishlistItemCount > 99 ? "99+" : wishlistItemCount}
+              </span>
+            )}
           </div>
 
           {user ? (
-            <div className="relative ml-4" ref={dropdownRef}>
+            <div className="relative" ref={dropdownRef}>
               <div
-                className="w-10 h-10 rounded-full bg-indigo-600 text-black flex items-center justify-center cursor-pointer relative"
+                className="cursor-pointer"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
               >
-                {getInitial(user.email)}
-                <span className="absolute top-0 right-0 block h-3 w-3 bg-green-500 border-2 border-white rounded-full"></span>
+                <CiUser size={32} className="text-gray-700" />
               </div>
 
               {dropdownOpen && (
@@ -145,6 +148,7 @@ export default function Navbar() {
           )}
         </div>
 
+
         <button
           className="md:hidden text-black text-2xl"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -155,12 +159,6 @@ export default function Navbar() {
 
       {menuOpen && (
         <div className="md:hidden mt-4 flex flex-col gap-4">
-          <Link
-            to="/service"
-            className="text-black hover:text-gray-200 transition"
-          >
-            Service
-          </Link>
           <Link
             to="/about"
             className="text-black hover:text-gray-200 transition"
@@ -200,37 +198,34 @@ export default function Navbar() {
             </div>
 
             {user ? (
-              <div className="relative" ref={dropdownRef}>
+              <div className="relative ml-4" ref={dropdownRef}>
                 <div
-                  className="w-10 h-10 rounded-full bg-indigo-600 text-black flex items-center justify-center cursor-pointer relative"
+                  className="cursor-pointer"
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                 >
-                  {getInitial(user.email)}
-                  <span className="absolute top-0 right-0 block h-3 w-3 bg-green-500 border-2 border-white rounded-full"></span>
+                  <CiUser size={32} className="text-gray-700" />
                 </div>
 
                 {dropdownOpen && (
-                  <div className="bg-white border rounded-lg shadow-lg mt-2 w-full">
+                  <div className="absolute right-0 mt-2 w-32 bg-white border rounded-lg shadow-lg z-50">
+                    <button
+                      onClick={() => {
+                        navigate("/profile");
+                        setDropdownOpen(false);
+                      }}
+                      className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+                    >
+                      Profile
+                    </button>
                     <button
                       onClick={() => {
                         dispatch(logout());
                         setDropdownOpen(false);
-                        setMenuOpen(false);
                         navigate("/signin");
                       }}
                       className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
                     >
                       Sign Out
-                    </button>
-                    <button
-                      onClick={() => {
-                        navigate("/profile");
-                        setDropdownOpen(false);
-                        setMenuOpen(false);
-                      }}
-                      className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
-                    >
-                      Profile
                     </button>
                   </div>
                 )}
