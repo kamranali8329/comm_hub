@@ -62,7 +62,7 @@ export const {
   clearError,
   setMessage,
   clearMessage,
-  updateProfile, // ✅ export bhi karna zaroori hai
+  updateProfile,
 } = authSlice.actions;
 
 export default authSlice.reducer;
