@@ -18,6 +18,7 @@ const validationSchema = Yup.object({
     .min(10, "Must be at least 10 digits")
     .required("Phone Number is required"),
   mail: Yup.string().email("Invalid email").required("Email is required"),
+  paymentmethod: Yup.string().required("Payment Method is required"),
 });
 
 export default function CheckoutPage() {
@@ -25,15 +26,7 @@ export default function CheckoutPage() {
   const [createOrder, { isLoading: placing }] = useCreateOrderMutation();
   const navigate = useNavigate();
 
-
-  const [paymentMethod, setPaymentMethod] = useState("cash"); 
-
-  const handleChange = (e) => {
-    setPaymentMethod(e.target.value); 
-    console.log("Selected payment method:", e.target.value); 
-  };
-
- 
+  // ✅ Formik setup
   const formik = useFormik({
     initialValues: {
       firstname: "",
@@ -43,11 +36,12 @@ export default function CheckoutPage() {
       city: "",
       phonenumber: "",
       mail: "",
+      paymentmethod: "cash",
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
       try {
-        await createOrder({ billDetail: values }).unwrap();
+        await createOrder({ billDetail: values, paymentmethod: values.paymentmethod }).unwrap();
         alert("✅ Order placed successfully!");
         resetForm();
         navigate("/OrderConfirmation", { state: { order: values, cart } });
@@ -170,35 +164,35 @@ export default function CheckoutPage() {
 
 
 
- <div className="flex items-center mb-4 mt-6">
-        <input
-          id="bank"
-          type="radio"
-          value="bank"
-          name="payment"
-          checked={paymentMethod === "bank"}
-          onChange={handleChange}
-          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-* dark:bg-gray-700 dark:border-gray-600"
-        />
-        <label htmlFor="bank" className="ms-2 text-sm font-medium text-black">
-          Bank
-        </label>
-      </div>
+              <div className="flex items-center mb-4 mt-4">
+                <input
+                  id="bank"
+                  type="radio"
+                  value="bank"
+                  name="paymentmethod"
+                  checked={formik.values.paymentmethod === "bank"}
+                  onChange={formik.handleChange}
+                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-* dark:bg-gray-700 dark:border-gray-600"
+                />
+                <label htmlFor="bank" className="ms-2 text-sm font-medium text-black">
+                  Bank
+                </label>
+              </div>
 
-      <div className="flex items-center">
-        <input
-          id="cash"
-          type="radio"
-          value="cash"
-          name="payment"
-          checked={paymentMethod === "cash"}
-          onChange={handleChange}
-          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-* dark:bg-gray-700 dark:border-gray-600"
-        />
-        <label htmlFor="cash" className="ms-2 text-sm font-medium text-black">
-          Cash on delivery
-        </label>
-      </div>
+              <div className="flex items-center">
+                <input
+                  id="cash"
+                  type="radio"
+                  value="cash"
+                  name="paymentmethod"
+                  checked={formik.values.paymentmethod === "cash"}
+                  onChange={formik.handleChange}
+                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-* dark:bg-gray-700 dark:border-gray-600"
+                />
+                <label htmlFor="cash" className="ms-2 text-sm font-medium text-black">
+                  Cash on delivery
+                </label>
+              </div>
 
 
 

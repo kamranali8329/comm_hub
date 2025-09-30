@@ -7,10 +7,12 @@ import {
 import { useManageCartMutation } from "../../redux/queries/cart/cart.js";
 import { FaTrash } from "react-icons/fa";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
 export default function Wishlist() {
   const { data: wishlist, isLoading, isError } = useGetWishQuery();
   const [removeWish] = useRemoveWishMutation();
+  const navigate = useNavigate();
   const [clearWish] = useClearWishMutation();
   const [manageCart] = useManageCartMutation();
   const [addingId, setAddingId] = useState(null);
@@ -81,6 +83,9 @@ export default function Wishlist() {
     }
   };
 
+   const slugify = (str) =>
+  str.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]+/g, "");
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* Content */}
@@ -122,6 +127,7 @@ export default function Wishlist() {
                   key={item.productid._id || item.productid}
                   className="w-full bg-gray-100 border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 p-3 flex flex-col relative"
                   whileHover={{ scale: 1.02 }}
+                   onClick={() => navigate(`/product/${slugify(item.productid.name)}`)}
                 >
                   {/* Product Image + Delete */}
                   <div className="relative">
@@ -135,9 +141,10 @@ export default function Wishlist() {
                       className="w-full h-40 object-cover rounded-lg"
                     />
                     <button
-                      onClick={() =>
-                        handleRemove(item.productid?._id || item.productid)
-                      }
+                       onClick={(e) => {
+          e.stopPropagation(); // ❌ Prevent navigation
+          handleRemove(item.productid?._id || item.productid);
+        }}
                       className="absolute top-2 right-2 bg-white rounded-full w-7 h-7 shadow-md hover:bg-red-100 transition flex items-center justify-center"
                     >
                       <FaTrash className="text-red-500 text-sm" />
