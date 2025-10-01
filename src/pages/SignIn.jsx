@@ -34,7 +34,7 @@ export default function SignIn() {
         localStorage.setItem("user", JSON.stringify(res.user));
       }
 
-      navigate("/homepage");
+      navigate("/");
     } catch (err) {
       console.error("Login failed:", err);
     } finally {

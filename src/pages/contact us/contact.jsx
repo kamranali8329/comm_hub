@@ -4,9 +4,8 @@ import { motion } from "framer-motion";
 
 export default function ContactUs() {
   return (
-    <div className="bg-gray-50 py-12 px-6 mt-12">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-        
+     <div className="bg-gray-50 min-h-screen flex items-center py-12 px-6 mt-12">
+      <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-8">
       
         <motion.div
           initial={{ opacity: 0, x: -50 }}

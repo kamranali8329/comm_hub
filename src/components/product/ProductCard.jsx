@@ -34,6 +34,10 @@ export default function ProductCard({ product }) {
     } finally {
       setAdding(false);
     }
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+    }
   };
 
   const handleWishlistToggle = async (e) => {
@@ -52,6 +56,10 @@ export default function ProductCard({ product }) {
       }
     } catch (err) {
       console.error("Wishlist toggle failed:", err);
+    }
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
     }
   };
 

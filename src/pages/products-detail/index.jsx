@@ -1,6 +1,6 @@
-// src/pages/Product/ProductDetail.jsx
-import React, { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { Navigate, useParams } from "react-router-dom";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useGetProductBySlugQuery, useGetProductsByCategoryQuery } from "../../redux/queries/products/product";
@@ -11,16 +11,19 @@ import {
   useRemoveWishMutation,
 } from "../../redux/queries/wish/wish.js";
 import { Truck, RefreshCw } from 'lucide-react';
+import { categoryApi } from '../../redux/queries/categories/categories.js';
+import { image } from 'framer-motion/client';
 
 export default function ProductDetail() {
   const { slug } = useParams();
+  const navigate =useNavigate();
   const { data: product, isLoading, isError, error } = useGetProductBySlugQuery(slug);
-
   const [manageCart, { isLoading: adding }] = useManageCartMutation();
-   
-   const [addWish] = useAddWishMutation();
-    const [removeWish] = useRemoveWishMutation();
-    const { data: wishlist } = useGetWishQuery();
+
+
+  const [addWish] = useAddWishMutation();
+  const [removeWish] = useRemoveWishMutation();
+  const { data: wishlist } = useGetWishQuery();
   const [quantity, setQuantity] = useState(1);
   // const [wishlisted, setWishlisted] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -28,20 +31,33 @@ export default function ProductDetail() {
   const sizes = ['XS', 'S', 'M', 'L', 'XL'];
   const [selected, setSelected] = useState(null);
 
+  // Reset selected image when product changes
+  useEffect(() => {
+    if (product?.images?.length > 0) {
+      setSelectedImage(`http://localhost:5000${product.images[0]}`);
+    }
+  }, [product]);
+
   const { data: relatedProducts, isLoading: relatedLoading } =
     useGetProductsByCategoryQuery(product?.category.slug, {
       skip: !product?.category.slug,
     });
-
-   const isInWishlistProduct = (id) => {
-  return (
-    Array.isArray(wishlist?.items) &&
-    wishlist.items.some((item) => item.productid._id === id)
-  );
-};
+  const isInWishlistProduct = (id) => {
+    return (
+      Array.isArray(wishlist?.items) &&
+      wishlist.items.some((item) => item.productid._id === id)
+    );
+   
+  };
 
 
   const handleAddToCart = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    };
+
     try {
       await manageCart([
         { productid: product._id, quantity }
@@ -52,24 +68,6 @@ export default function ProductDetail() {
     }
   };
 
-  //  const handleWishlistToggle = async (e) => {
-  //   e.stopPropagation();
-  //   try {
-  //     if (isInWishlist) {
-  //       await removeWish(product._id).unwrap();
-  //     } else {
-       
-  //       await addWish({
-  //         productid: product._id,
-  //         productname: product.name,
-  //         price: product.price,
-  //         images: product.images,
-  //       }).unwrap();
-  //     }
-  //   } catch (err) {
-  //     console.error("Wishlist toggle failed:", err);
-  //   }
-  // };
 
   if (isLoading) {
     return (
@@ -97,10 +95,6 @@ export default function ProductDetail() {
   if (isError) return <p className="text-center text-red-500">Error: {error?.message}</p>;
   if (!product) return <p className="text-center mt-10">Product not found.</p>;
 
-  if (!selectedImage && product.images?.length > 0) {
-    setSelectedImage(`http://localhost:5000${product.images[0]}`);
-  }
-
   return (
     <div className="pt-16 flex flex-col min-h-screen">
       <div className="flex-1 w-full mx-auto px-4 py-8">
@@ -117,8 +111,8 @@ export default function ProductDetail() {
                     alt={`${product.name}-${i}`}
                     onClick={() => setSelectedImage(`http://localhost:5000${img}`)}
                     className={`w-20 h-20 object-cover rounded-lg cursor-pointer border-2 ${selectedImage === `http://localhost:5000${img}`
-                        ? "border-blue-500"
-                        : "border-gray-200"
+                      ? "border-blue-500"
+                      : "border-gray-200"
                       }`}
                   />
                 ))}
@@ -179,8 +173,8 @@ export default function ProductDetail() {
                     key={size}
                     onClick={() => setSelected(size)}
                     className={`cursor-pointer px-3 py-1 border rounded-md text-sm transition ${isSelected
-                        ? "bg-red-500 text-white border-red-600"
-                        : "bg-white text-black border-gray-400"
+                      ? "bg-red-500 text-white border-red-600"
+                      : "bg-white text-black border-gray-400"
                       }`}
                   >
                     {size}
@@ -257,102 +251,109 @@ export default function ProductDetail() {
           </div>
         </div>
 
-       
-       <div className="mt-12 px-4">
-  <motion.p
-          className="text-[#d14141] pl-12"
-          animate={{ x: [0, -10, 0], opacity: [1, 0.7, 1] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          ➤ Related Products
-        </motion.p>
 
-  {relatedLoading ? (
-    <p>Loading related products...</p>
-  ) : relatedProducts && relatedProducts.length > 0 ? (
-    <div className="grid gap-4 sm:gap-6 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
-      {relatedProducts
-        .filter((p) => p._id !== product._id) // exclude same product
-        .map((p) => (
-          <div
-            key={p._id}
-            onClick={() => handleClick(p.slug)}
-            className="bg-gray-300 border border-gray-100 
+        <div className="mt-12 px-4">
+          <motion.p
+            className="text-[#d14141] pl-12"
+            animate={{ x: [0, -10, 0], opacity: [1, 0.7, 1] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          >
+            ➤ Related Products
+          </motion.p>
+
+          {relatedLoading ? (
+            <p>Loading related products...</p>
+          ) : relatedProducts && relatedProducts.length > 0 ? (
+            <div className="grid gap-4 sm:gap-6 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+              {relatedProducts
+                .filter((p) => p._id !== product._id) // exclude same product 
+                .map((p) => (
+                  <div
+                    key={p._id}
+                     onClick={() => navigate(`/product/${p.slug}`)}
+                    className="bg-gray-300 border border-gray-100 
                        rounded-lg shadow-sm hover:shadow-md 
                        transition-shadow duration-200 
                        p-3 flex flex-col cursor-pointer"
-          >
-            {/* Image + Wishlist */}
-            <div className="relative">
-              <img
-                src={
-                  p.images?.length
-                    ? `http://localhost:5000${p.images[0]}`
-                    : "/placeholder.png"
-                }
-                alt={p.name}
-                className="w-full h-40 object-cover rounded-lg"
-              />
+                  >
+                    {/* Image + Wishlist */}
+                    <div className="relative">
+                      <img
+                        src={
+                          p.images?.length
+                            ? `http://localhost:5000${p.images[0]}`
+                            : "/placeholder.png"
+                        }
+                        alt={p.name}
+                        className="w-full h-40 object-cover rounded-lg"
+                      />
 
-          <button
-  onClick={(e) => {
-    e.stopPropagation();
-    if (isInWishlistProduct(p._id)) {
-      removeWish(p._id);
-    } else {
-      addWish({
-        productid: p._id,
-        productname: p.name,
-        price: p.price,
-        images: p.images,
-      });
-    }
-  }}
-  className="absolute top-2 right-2 bg-white rounded-full w-7 h-7 shadow-md hover:bg-red-100 transition flex items-center justify-center"
->
-  <span
-    className={`text-lg ${
-      isInWishlistProduct(p._id) ? "text-red-500" : "text-gray-400"
-    }`}
-  >
-    ♥
-  </span>
-</button>
+                      <button
+                        onClick={(e) => {
+                          
+                          e.stopPropagation();
 
+                        const token = localStorage.getItem("token");
+                        if (!token) {
+                          navigate("/login");
+                          return;
+                        }
+
+                          if (isInWishlistProduct(p._id)) {
+                            removeWish(p._id);
+                          } else {
+                            addWish({
+                              productid: p._id,
+                              productname: p.name,
+                              price: p.price,
+                              images: p.images,
+                            });
+                          }
+                        }}
+                        className="absolute top-2 right-2 bg-white rounded-full w-7 h-7 shadow-md hover:bg-red-100 transition flex items-center justify-center"
+                      >
+                        <span
+                          className={`text-lg ${isInWishlistProduct(p._id) ? "text-red-500" : "text-gray-400"
+                            }`}
+                        >
+                          ♥
+                        </span>
+                      </button>
+
+                    </div>
+
+                    {/* Product Info */}
+                    <div className="mt-3 flex-1">
+                      <h3 className="text-sm font-medium text-gray-900 line-clamp-2">
+                        {p.name}
+                      </h3>
+                      <p className="text-gray-500 text-xs mt-1 line-clamp-1">
+                        {p.shortDescription}
+                      </p>
+
+                      <div className="flex justify-between items-center mt-2">
+                        <span className="text-base font-semibold text-gray-900">
+                          Rs. {p.price}
+                        </span>
+                        {p.oldPrice && (
+                          <span className="text-gray-400 line-through text-xs">
+                            Rs. {p.oldPrice}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center mt-1 text-xs">
+                        <span className="text-yellow-400">★★★★★</span>
+                        <span className="text-gray-400 ml-1">(45)</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
             </div>
-
-            {/* Product Info */}
-            <div className="mt-3 flex-1">
-              <h3 className="text-sm font-medium text-gray-900 line-clamp-2">
-                {p.name}
-              </h3>
-              <p className="text-gray-500 text-xs mt-1 line-clamp-1">
-                {p.shortDescription}
-              </p>
-
-              <div className="flex justify-between items-center mt-2">
-                <span className="text-base font-semibold text-gray-900">
-                  Rs. {p.price}
-                </span>
-                {p.oldPrice && (
-                  <span className="text-gray-400 line-through text-xs">
-                    Rs. {p.oldPrice}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center mt-1 text-xs">
-                <span className="text-yellow-400">★★★★★</span>
-                <span className="text-gray-400 ml-1">(45)</span>
-              </div>
-            </div>
-          </div>
-        ))}
-    </div>
-  ) : (
-    <p className="text-gray-500">No related products found.</p>
-  )}
-</div>
+          ) : (
+            <p className="text-gray-500">No related products found.</p>
+          )}
+        </div>
 
       </div>
     </div>

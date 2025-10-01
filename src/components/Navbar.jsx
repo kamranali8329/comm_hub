@@ -41,7 +41,7 @@ export default function Navbar() {
       <div className="flex justify-between items-center">
         <div className="text-3xl font-bold text-gray-800 ">
           <Link
-            to="/homepage"
+            to="/"
             className="text-black hover:text-gray-800 transition"
           >
             <strong>Excluive </strong>
@@ -50,12 +50,6 @@ export default function Navbar() {
 
         <div className="hidden md:flex items-center justify-center gap-12 flex-1 ">
           <div className="flex gap-12">
-            <Link
-              to="/homepage"
-              className="text-black hover:text-gray-800 transition"
-            >
-              Home
-            </Link>
             <Link
               to="/about"
               className="text-black hover:text-gray-800 transition"
@@ -134,13 +128,13 @@ export default function Navbar() {
             <div className="flex gap-4 ml-4">
               <Link
                 to="/signin"
-                className="bg-[#d14141] text-black px-4 py-2 rounded-md hover:bg-[#c93e3c] transition"
+                className="bg-gray-500 text-black px-4 py-2 rounded-md hover:bg-gray-700 transition"
               >
                 Sign In
               </Link>
               <Link
                 to="/signup"
-                className="bg-[#d14141] text-black px-4 py-2 rounded-md hover:bg-[#c93e3c] transition"
+                className="bg-gray-500 text-black px-4 py-2 rounded-md hover:bg-gray-700 transition"
               >
                 Sign Up
               </Link>

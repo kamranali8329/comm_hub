@@ -57,20 +57,12 @@ export default function Cart() {
   );
 }
 
-
-  if (error)
-    return (
-      <p className="text-red-500 text-center mt-10">
-        Error loading cart! Please try again.
-      </p>
-    );
-
   if (!cart || !cart.items?.length)
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 px-4">
         <p className="text-gray-600 text-lg">Your cart is empty.</p>
         <a
-          href="/homepage"
+          href="/"
           className="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
         >
           Continue Shopping
@@ -167,7 +159,7 @@ export default function Cart() {
   
   <div className="flex flex-col sm:flex-row justify-between gap-3 mt-6">
     <a
-      href="/homepage"
+      href="/"
       className="border px-4 py-2 rounded hover:bg-gray-100 text-center"
     >
       Return To Shop
