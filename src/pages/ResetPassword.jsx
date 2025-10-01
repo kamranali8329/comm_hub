@@ -70,7 +70,7 @@ export default function ResetPassword() {
   });
 
   return (
-    <div style={{ maxWidth: "400px", margin: "50px auto" }}>
+    <div style={{ maxWidth: "400px", margin: "180px auto" }}>
       <h2>Reset Password</h2>
       <form
         onSubmit={formik.handleSubmit}

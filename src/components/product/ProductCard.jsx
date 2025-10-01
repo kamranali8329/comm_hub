@@ -70,14 +70,15 @@ export default function ProductCard({ product }) {
     >
       <div className="relative">
         <img
-          src={
-            product.images?.length
-              ? `http://localhost:5000${product.images[0]}`
-              : "/placeholder.png"
-          }
-          alt={product.name}
-          className="w-60 h-40 object-cover rounded-lg"
-        />
+  src={
+    product.images?.length
+      ? product.images[0] // 👈 ab yahan se direct URL milega
+      : "/placeholder.png"
+  }
+  alt={product.name}
+  className="w-60 h-40 object-cover rounded-lg"
+/>
+
 
         {/* Heart Button */}
         <button

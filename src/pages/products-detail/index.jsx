@@ -30,13 +30,12 @@ export default function ProductDetail() {
   // const [selectedSize, setSelectedSize] = useState(null);
   const sizes = ['XS', 'S', 'M', 'L', 'XL'];
   const [selected, setSelected] = useState(null);
+useEffect(() => {
+  if (product?.images?.length > 0) {
+    setSelectedImage(product.images[0]); // 👈 ab direct URL milega
+  }
+}, [product]);
 
-  // Reset selected image when product changes
-  useEffect(() => {
-    if (product?.images?.length > 0) {
-      setSelectedImage(`http://localhost:5000${product.images[0]}`);
-    }
-  }, [product]);
 
   const { data: relatedProducts, isLoading: relatedLoading } =
     useGetProductsByCategoryQuery(product?.category.slug, {
@@ -107,7 +106,7 @@ export default function ProductDetail() {
                 {product.images.map((img, i) => (
                   <img
                     key={i}
-                    src={`http://localhost:5000${img}`}
+                    src={`${img}`}
                     alt={`${product.name}-${i}`}
                     onClick={() => setSelectedImage(`http://localhost:5000${img}`)}
                     className={`w-20 h-20 object-cover rounded-lg cursor-pointer border-2 ${selectedImage === `http://localhost:5000${img}`
