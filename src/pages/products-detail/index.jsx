@@ -5,36 +5,30 @@ import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useGetProductBySlugQuery, useGetProductsByCategoryQuery } from "../../redux/queries/products/product";
 import { useManageCartMutation } from "../../redux/queries/cart/cart";
-import {
-  useGetWishQuery,
-  useAddWishMutation,
-  useRemoveWishMutation,
-} from "../../redux/queries/wish/wish.js";
+import { useGetWishQuery, useAddWishMutation, useRemoveWishMutation, } from "../../redux/queries/wish/wish.js";
 import { Truck, RefreshCw } from 'lucide-react';
 import { categoryApi } from '../../redux/queries/categories/categories.js';
 import { image } from 'framer-motion/client';
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Thumbs, Autoplay } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/thumbs";
 
 export default function ProductDetail() {
   const { slug } = useParams();
-  const navigate =useNavigate();
+  const navigate = useNavigate();
   const { data: product, isLoading, isError, error } = useGetProductBySlugQuery(slug);
   const [manageCart, { isLoading: adding }] = useManageCartMutation();
-
-
   const [addWish] = useAddWishMutation();
   const [removeWish] = useRemoveWishMutation();
   const { data: wishlist } = useGetWishQuery();
   const [quantity, setQuantity] = useState(1);
-  // const [wishlisted, setWishlisted] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
-  // const [selectedSize, setSelectedSize] = useState(null);
   const sizes = ['XS', 'S', 'M', 'L', 'XL'];
   const [selected, setSelected] = useState(null);
-useEffect(() => {
-  if (product?.images?.length > 0) {
-    setSelectedImage(product.images[0]); // 👈 ab direct URL milega
-  }
-}, [product]);
+  const [thumbsSwiper, setThumbsSwiper] = useState(null);
+
 
 
   const { data: relatedProducts, isLoading: relatedLoading } =
@@ -46,7 +40,7 @@ useEffect(() => {
       Array.isArray(wishlist?.items) &&
       wishlist.items.some((item) => item.productid._id === id)
     );
-   
+
   };
 
 
@@ -91,48 +85,79 @@ useEffect(() => {
     );
   }
 
-  if (isError) return <p className="text-center text-red-500">Error: {error?.message}</p>;
-  if (!product) return <p className="text-center mt-10">Product not found.</p>;
+  if (isError)
+    return (
+      <div className="flex justify-center items-center py-10 mb-20">
+        <div className="bg-blue-100 border border-blue-400 text-red-700 px-6 py-4 rounded-lg shadow-md text-center max-w-md">
+          <h2 className="text-xl font-semibold mb-2"> Application under maintenance</h2>
+          <p className="text-sm">
+            Please check back later. We’re working to restore the service.
+          </p>
+        </div>
+      </div>
+    );
 
   return (
     <div className="pt-16 flex flex-col min-h-screen">
       <div className="flex-1 w-full mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row gap-10">
 
-          {/* Product Images */}
+         
           <div className="md:w-1/2 w-full flex flex-col md:flex-row gap-4">
+           
             {product.images?.length > 0 && (
               <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto md:w-24 order-2 md:order-1">
-                {product.images.map((img, i) => (
-                  <img
-                    key={i}
-                    src={`${img}`}
-                    alt={`${product.name}-${i}`}
-                    onClick={() => setSelectedImage(`http://localhost:5000${img}`)}
-                    className={`w-20 h-20 object-cover rounded-lg cursor-pointer border-2 ${selectedImage === `http://localhost:5000${img}`
-                      ? "border-blue-500"
-                      : "border-gray-200"
-                      }`}
-                  />
-                ))}
+                <Swiper
+                  onSwiper={setThumbsSwiper}
+                  direction="vertical" 
+                  slidesPerView={4}
+                  spaceBetween={10}
+                  watchSlidesProgress={true}
+                  modules={[Thumbs]}
+                  className="w-24 h-80"
+                >
+                  {product.images.map((img, i) => (
+                    <SwiperSlide key={i}>
+                      <img
+                        src={`${img}`}
+                        alt={`${product.name}-${i}`}
+                        className="w-20 h-20 object-cover rounded-lg cursor-pointer"
+                      />
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
               </div>
             )}
-
             <div className="flex-1 flex justify-center items-start order-1 md:order-2">
-              <img
-                src={
-                  selectedImage ||
-                  (product.images?.length
-                    ? `http://localhost:5000${product.images[0]}`
-                    : "/placeholder.png")
-                }
-                alt={product.name}
-                className="w-full max-w-md h-auto object-contain rounded-2xl shadow-lg"
-              />
+              <Swiper
+                modules={[Thumbs, Autoplay]}
+                autoplay={{ delay: 3000 }}
+                thumbs={{ swiper: thumbsSwiper }}
+                className="w-80 h-80"
+              >
+                {product.images?.length ? (
+                  product.images.map((img, i) => (
+                    <SwiperSlide key={i}>
+                      <img
+                        src={`${img}`}
+                        alt={product.name}
+                        className="w-80 h-80 object-cover rounded-lg"
+                      />
+                    </SwiperSlide>
+                  ))
+                ) : (
+                  <SwiperSlide>
+                    <img
+                      src="/placeholder.png"
+                      alt="Placeholder"
+                      className="w-80 h-80 object-cover rounded-lg"
+                    />
+                  </SwiperSlide>
+                )}
+              </Swiper>
             </div>
           </div>
 
-          {/* Product Info */}
           <div className="md:w-1/2 w-full flex flex-col justify-start">
             <h1 className="text-2xl sm:text-3xl font-bold mb-2">{product.name}</h1>
             <p className="text-gray-500 mb-2 text-lg sm:text-xl">Rs. {product.price}</p>
@@ -269,7 +294,7 @@ useEffect(() => {
                 .map((p) => (
                   <div
                     key={p._id}
-                     onClick={() => navigate(`/product/${p.slug}`)}
+                    onClick={() => navigate(`/product/${p.slug}`)}
                     className="bg-gray-300 border border-gray-100 
                        rounded-lg shadow-sm hover:shadow-md 
                        transition-shadow duration-200 
@@ -289,14 +314,14 @@ useEffect(() => {
 
                       <button
                         onClick={(e) => {
-                          
+
                           e.stopPropagation();
 
-                        const token = localStorage.getItem("token");
-                        if (!token) {
-                          navigate("/login");
-                          return;
-                        }
+                          const token = localStorage.getItem("token");
+                          if (!token) {
+                            navigate("/login");
+                            return;
+                          }
 
                           if (isInWishlistProduct(p._id)) {
                             removeWish(p._id);

@@ -44,13 +44,17 @@ export default function Wishlist() {
     );
   }
 
-  if (isError) {
-    return (
-      <p className="text-center mt-10 text-red-500">
-        Failed to load wishlist.
-      </p>
-    );
-  }
+ if (isError)
+  return (
+    <div className="flex justify-center items-center py-10 mb-20 mt-60">
+      <div className="bg-blue-100 border border-blue-400 text-red-700 px-6 py-4 rounded-lg shadow-md text-center max-w-md">
+        <h2 className="text-xl font-semibold mb-2"> Application under maintenance</h2>
+        <p className="text-sm">
+          Please check back later. We’re working to restore the service.
+        </p>
+      </div>
+    </div>
+  );
 
   const handleRemove = async (productid) => {
     try {

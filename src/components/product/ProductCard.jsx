@@ -70,14 +70,14 @@ export default function ProductCard({ product }) {
     >
       <div className="relative">
         <img
-  src={
-    product.images?.length
-      ? product.images[0] // 👈 ab yahan se direct URL milega
-      : "/placeholder.png"
-  }
-  alt={product.name}
-  className="w-60 h-40 object-cover rounded-lg"
-/>
+          src={
+            product.images?.length
+              ? product.images[0]
+              : "/placeholder.png"
+          }
+          alt={product.name}
+          className="w-60 h-40 object-cover rounded-lg"
+        />
 
 
         {/* Heart Button */}
@@ -86,9 +86,8 @@ export default function ProductCard({ product }) {
           className="absolute top-2 right-2 bg-white rounded-full w-7 h-7 shadow-md hover:bg-red-100 transition flex items-center justify-center"
         >
           <span
-            className={`text-lg ${
-              isInWishlist ? "text-red-500" : "text-gray-400"
-            }`}
+            className={`text-lg ${isInWishlist ? "text-red-500" : "text-gray-400"
+              }`}
           >
             ♥
           </span>
